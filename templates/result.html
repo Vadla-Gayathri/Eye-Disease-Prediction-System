@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="form-container">
+        <div class="text-center mb-4">
+            <i class="fas fa-brain" style="font-size: 3rem; color: #667eea;"></i>
+            <h2 class="mt-3">Prediction Result</h2>
+        </div>
+        
+        <div class="text-center">
+            <div class="prediction-card">
+                <h4>
+                    <i class="fas fa-eye"></i> 
+                    {{ prediction.replace('_', ' ').title() }}
+                </h4>
+            </div>
+            
+            <div class="mt-4">
+                <a href="{{ url_for('patient_dashboard') }}" class="btn btn-health">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

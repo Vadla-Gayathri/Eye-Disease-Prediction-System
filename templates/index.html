@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <i class="fas fa-eye"></i> Eye Disease Prediction System
+        </h1>
+        <p class="hero-subtitle">Advanced AI-powered diagnosis for better eye health</p>
+        
+        <div class="login-cards">
+            <div class="login-card">
+                <i class="fas fa-user-injured"></i>
+                <h3>Patient Portal</h3>
+                <p>Upload eye images for instant AI diagnosis and track your health history</p>
+                <a href="{{ url_for('login') }}" class="btn-health">Patient Login</a>
+            </div>
+            
+            <div class="login-card">
+                <i class="fas fa-user-md"></i>
+                <h3>Doctor Portal</h3>
+                <p>Access patient records and provide professional medical consultation</p>
+                <a href="{{ url_for('login') }}" class="btn-health">Doctor Login</a>
+            </div>
+            
+            <div class="login-card">
+                <i class="fas fa-user-shield"></i>
+                <h3>Admin Portal</h3>
+                <p>System administration and user management</p>
+                <a href="{{ url_for('login') }}" class="btn-health">Admin Login</a>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <a href="{{ url_for('register_patient') }}" class="btn-health btn-lg me-3">
+                <i class="fas fa-user-plus"></i> Patient Registration
+            </a>
+            <a href="{{ url_for('register_doctor') }}" class="btn-health btn-lg">
+                <i class="fas fa-user-md"></i> Doctor Registration
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

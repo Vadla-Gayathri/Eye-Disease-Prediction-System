@@ -1,0 +1,8 @@
+Flask==2.3.3
+torch==2.10.0
+torchvision==0.25.0
+Pillow==10.0.0
+Flask-SQLAlchemy==3.0.5
+Flask-Login==0.6.3
+Werkzeug==2.3.7
+google-generativeai==0.8.3

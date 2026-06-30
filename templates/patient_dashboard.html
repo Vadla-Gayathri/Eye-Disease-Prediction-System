@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="fas fa-user-injured"></i> Patient Dashboard
+        </h2>
+        <div>
+            <span class="badge bg-primary">Welcome, {{ current_user.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-danger ms-2">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+    
+    <ul class="nav nav-tabs" id="dashboardTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="prediction-tab" data-bs-toggle="tab" data-bs-target="#prediction" type="button" role="tab">
+                <i class="fas fa-brain"></i> New Prediction
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">
+                <i class="fas fa-history"></i> Prediction History
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab">
+                <i class="fas fa-info-circle"></i> Disease Information
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="chat-tab" data-bs-toggle="tab" data-bs-target="#chat" type="button" role="tab">
+                <i class="fas fa-comments"></i> AI Assistant
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="messages-tab" data-bs-toggle="tab" data-bs-target="#messages" type="button" role="tab">
+                <i class="fas fa-envelope"></i> Messages
+            </button>
+        </li>
+    </ul>
+    
+    <div class="tab-content" id="dashboardTabsContent">
+        <div class="tab-pane fade show active" id="prediction" role="tabpanel">
+            <div class="mt-4">
+                <div class="upload-area">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: #667eea;"></i>
+                    <h4 class="mt-3">Upload Eye Image</h4>
+                    <p class="text-muted">Upload a clear image of your eye for AI-powered disease detection</p>
+                    
+                    <form method="POST" action="{{ url_for('predict') }}" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <input type="file" class="form-control" name="file" accept="image/*" required>
+                        </div>
+                        <button type="submit" class="btn btn-health">
+                            <i class="fas fa-search"></i> Analyze Image
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-pane fade" id="history" role="tabpanel">
+            <div class="mt-4">
+                <h4>Your Prediction History</h4>
+                {% if predictions %}
+                    {% for prediction in predictions %}
+                    <div class="prediction-card">
+                        <div class="row align-items-center">
+                            <div class="col-md-12">
+                                <h5>
+                                    <i class="fas fa-eye"></i> 
+                                    {{ prediction.prediction.replace('_', ' ').title() }}
+                                </h5>
+                                <p class="text-muted mb-1">
+                                    <i class="fas fa-calendar"></i> 
+                                    {{ prediction.timestamp.strftime('%B %d, %Y at %I:%M %p') }}
+                                </p>
+                                <img src="{{ url_for('static', filename=prediction.image_path) }}" alt="Prediction" class="img-thumbnail" style="max-width: 100px; max-height: 100px;">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-history" style="font-size: 3rem; color: #ccc;"></i>
+                        <p class="text-muted mt-3">No predictions yet. Upload your first eye image to get started.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="tab-pane fade" id="info" role="tabpanel">
+            <div class="mt-4">
+                <h4>Eye Disease Information</h4>
+                
+                <div class="disease-info-card">
+                    <div class="row align-items-center">
+                        <div class="col-md-2">
+                            <div class="disease-icon text-success">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-10">
+                            <h5>Normal</h5>
+                            <p>Healthy eye condition with no signs of disease. Regular check-ups are recommended to maintain eye health.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="disease-info-card">
+                    <div class="row align-items-center">
+                        <div class="col-md-2">
+                            <div class="disease-icon text-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-10">
+                            <h5>Diabetic Retinopathy</h5>
+                            <p>A diabetes complication that affects eyes. It's caused by damage to the blood vessels of the light-sensitive tissue at the back of the eye (retina). Early detection and treatment can help prevent vision loss.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="disease-info-card">
+                    <div class="row align-items-center">
+                        <div class="col-md-2">
+                            <div class="disease-icon text-danger">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-10">
+                            <h5>Glaucoma</h5>
+                            <p>A group of eye conditions that damage the optic nerve, which is vital for good vision. This damage is often caused by abnormally high pressure in your eye. Early treatment can help protect your vision.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="disease-info-card">
+                    <div class="row align-items-center">
+                        <div class="col-md-2">
+                            <div class="disease-icon text-info">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-10">
+                            <h5>Hypertensive Retinopathy</h5>
+                            <p>Eye damage caused by high blood pressure. It can lead to vision problems if left untreated. Managing blood pressure is crucial for preventing progression.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-pane fade" id="chat" role="tabpanel">
+            <div class="mt-4">
+                <h4>AI Health Assistant</h4>
+                <div class="chat-container" id="chatContainer">
+                    <div class="message bot">
+                        <i class="fas fa-robot"></i> Hello! I'm your AI health assistant. How can I help you with your eye health concerns today?
+                    </div>
+                </div>
+                <div class="input-group mt-3">
+                    <input type="text" class="form-control chat-input" id="chatInput" placeholder="Ask about eye health, symptoms, or general wellness...">
+                    <button class="btn btn-send" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-pane fade" id="messages" role="tabpanel">
+            <div class="mt-4">
+                <h4>Messages from Doctors</h4>
+                <a href="{{ url_for('messages') }}" class="btn btn-health mb-3">
+                    <i class="fas fa-envelope"></i> View All Messages
+                </a>
+                <div class="text-center py-5">
+                    <i class="fas fa-envelope" style="font-size: 3rem; color: #ccc;"></i>
+                    <p class="text-muted mt-3">Click above to view messages from your healthcare providers.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    if (!message) return;
+    
+    const chatContainer = document.getElementById('chatContainer');
+    
+    // Add user message
+    const userMessage = document.createElement('div');
+    userMessage.className = 'message user';
+    userMessage.innerHTML = `<i class="fas fa-user"></i> <span style="margin-left: 8px;">${escapeHtml(message)}</span>`;
+    chatContainer.appendChild(userMessage);
+    
+    // Clear input
+    input.value = '';
+    
+    // Scroll to bottom
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+    
+    // Send to backend
+    fetch('/chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({message: message})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.reply) {
+            const botMessage = document.createElement('div');
+            botMessage.className = 'message bot';
+            botMessage.innerHTML = `<div style="display: flex; align-items: flex-start; gap: 10px;">
+                <i class="fas fa-robot" style="color: #667eea; margin-top: 3px;"></i>
+                <div style="flex: 1; line-height: 1.5;">${data.reply}</div>
+            </div>`;
+            chatContainer.appendChild(botMessage);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        const errorMessage = document.createElement('div');
+        errorMessage.className = 'message bot';
+        errorMessage.innerHTML = `<i class="fas fa-robot"></i> Sorry, I encountered an error. Please try again.`;
+        chatContainer.appendChild(errorMessage);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    });
+}
+
+// Allow Enter key to send message
+document.getElementById('chatInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        sendMessage();
+    }
+});
+
+// Escape HTML to prevent XSS
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+</script>
+{% endblock %}

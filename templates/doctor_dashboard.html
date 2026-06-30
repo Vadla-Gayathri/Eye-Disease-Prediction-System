@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="fas fa-user-md"></i> Doctor Dashboard
+        </h2>
+        <div>
+            <span class="badge bg-primary">Dr. {{ current_user.doctor_profile.first_name }} {{ current_user.doctor_profile.last_name }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-danger ms-2">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+    
+    <ul class="nav nav-tabs" id="doctorTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="patients-tab" data-bs-toggle="tab" data-bs-target="#patients" type="button" role="tab">
+                <i class="fas fa-users"></i> Patients
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">
+                <i class="fas fa-history"></i> Patient History
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="messages-tab" data-bs-toggle="tab" data-bs-target="#messages" type="button" role="tab">
+                <i class="fas fa-envelope"></i> Send Messages
+            </button>
+        </li>
+    </ul>
+    
+    <div class="tab-content" id="doctorTabsContent">
+        <div class="tab-pane fade show active" id="patients" role="tabpanel">
+            <div class="mt-4">
+                <h4>All Patients</h4>
+                {% if patients %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Name</th>
+                                    <th>Date of Birth</th>
+                                    <th>Phone</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for patient, user in patients %}
+                                <tr>
+                                    <td>{{ user.username }}</td>
+                                    <td>{{ patient.first_name }} {{ patient.last_name }}</td>
+                                    <td>{{ patient.date_of_birth.strftime('%B %d, %Y') }}</td>
+                                    <td>{{ patient.phone or 'Not provided' }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary" onclick="showMessageModal({{ user.id }}, '{{ patient.first_name }} {{ patient.last_name }}')">
+                                            <i class="fas fa-envelope"></i> Message
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-users" style="font-size: 3rem; color: #ccc;"></i>
+                        <p class="text-muted mt-3">No patients registered yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="tab-pane fade" id="history" role="tabpanel">
+            <div class="mt-4">
+                <h4>Patient Prediction History</h4>
+                {% if predictions %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Prediction</th>
+                                <th>Confidence</th>
+                                <th>Image</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prediction, patient, user in predictions %}
+                            <tr>
+                                <td>{{ patient.first_name }} {{ patient.last_name }} ({{ user.username }})</td>
+                                <td>{{ prediction.prediction }}</td>
+                                <td>{{ '%.2f'|format(prediction.confidence) }}%</td>
+                                <td>
+                                    {% if prediction.image_path %}
+                                    <a href="{{ url_for('static', filename=prediction.image_path.replace('\\\\', '/').replace('static/', '')) }}" target="_blank">View</a>
+                                    {% else %}
+                                    N/A
+                                    {% endif %}
+                                </td>
+                                <td>{{ prediction.timestamp.strftime('%B %d, %Y %H:%M') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-history" style="font-size: 3rem; color: #ccc;"></i>
+                    <p class="text-muted mt-3">No prediction history available.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="tab-pane fade" id="messages" role="tabpanel">
+            <div class="mt-4">
+                <h4>Send Message to Patient</h4>
+                <form method="POST" action="{{ url_for('send_message') }}">
+                    <div class="mb-3">
+                        <label for="receiver_id" class="form-label">Select Patient</label>
+                        <select class="form-control" id="receiver_id" name="receiver_id" required>
+                            <option value="">Choose a patient...</option>
+                            {% for patient, user in patients %}
+                            <option value="{{ user.id }}">{{ patient.first_name }} {{ patient.last_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="content" class="form-label">Message</label>
+                        <textarea class="form-control" id="content" name="content" rows="4" required placeholder="Enter your medical advice or consultation message..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-health">
+                        <i class="fas fa-paper-plane"></i> Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Message Modal -->
+<div class="modal fade" id="messageModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Send Message to <span id="modalPatientName"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('send_message') }}">
+                <div class="modal-body">
+                    <input type="hidden" id="modalReceiverId" name="receiver_id">
+                    <div class="mb-3">
+                        <label for="modalContent" class="form-label">Message</label>
+                        <textarea class="form-control" id="modalContent" name="content" rows="4" required placeholder="Enter your medical advice or consultation message..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-health">
+                        <i class="fas fa-paper-plane"></i> Send Message
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showMessageModal(patientId, patientName) {
+    document.getElementById('modalReceiverId').value = patientId;
+    document.getElementById('modalPatientName').textContent = patientName;
+    new bootstrap.Modal(document.getElementById('messageModal')).show();
+}
+</script>
+{% endblock %}

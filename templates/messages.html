@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="fas fa-envelope"></i> Messages from Doctors
+        </h2>
+        <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+    
+    {% if messages %}
+        {% for message in messages %}
+        <div class="prediction-card">
+            <div class="row">
+                <div class="col-md-8">
+                    <h6>
+                        <i class="fas fa-user-md"></i> 
+                        From: Dr. {{ message.sender.doctor_profile.first_name }} {{ message.sender.doctor_profile.last_name }}
+                    </h6>
+                    <p class="text-muted mb-2">
+                        <i class="fas fa-calendar"></i> 
+                        {{ message.timestamp.strftime('%B %d, %Y at %I:%M %p') }}
+                    </p>
+                    <p>{{ message.content }}</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    {% if not message.read %}
+                        <span class="badge bg-primary">New</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-envelope" style="font-size: 3rem; color: #ccc;"></i>
+            <p class="text-muted mt-3">No messages from doctors yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
